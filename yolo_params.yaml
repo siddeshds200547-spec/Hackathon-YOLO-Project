@@ -1,0 +1,6 @@
+train: C:\Users\sidde\Downloads\hackathon2_train_1\train_1\train1
+val: C:\Users\sidde\Downloads\hackathon2_train_1\train_1\val1
+nc: 7
+names: ['class1', 'class2', 'class3', 'class4', 'class5', 'class6', 'class7']
+
+                                         
