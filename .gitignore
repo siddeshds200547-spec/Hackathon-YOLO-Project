@@ -1,1 +1,13 @@
-yolov8s.pt 
+.venv/
+__pycache__/
+*.pyc
+
+uploads/
+results/
+predictions/
+
+.env
+
+*.cache
+
+node_modules/

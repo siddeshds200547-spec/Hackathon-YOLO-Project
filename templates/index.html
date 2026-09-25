@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Equipment Detector</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #172033;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .upload-box {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        input {
+            margin: 20px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #status {
+            margin: 20px;
+            font-weight: bold;
+        }
+
+        #resultImage {
+            max-width: 100%;
+            margin-top: 25px;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .detection {
+            background: #eef4ff;
+            padding: 12px;
+            margin: 8px auto;
+            border-radius: 8px;
+            max-width: 500px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛡️ Safety Equipment Detector</h1>
+    <p>YOLO-based Industrial Safety Detection System</p>
+</header>
+
+<div class="container">
+
+    <div class="upload-box">
+
+        <h2>Upload an Image</h2>
+
+        <input
+            type="file"
+            id="fileInput"
+            accept="image/*"
+        >
+
+        <br>
+
+        <button onclick="detectObjects()">
+            🔍 Detect Safety Equipment
+        </button>
+
+        <div id="status"></div>
+
+        <div id="detections"></div>
+
+        <img id="resultImage">
+
+    </div>
+
+</div>
+
+<script>
+
+async function detectObjects() {
+
+    const fileInput = document.getElementById("fileInput");
+    const status = document.getElementById("status");
+    const detections = document.getElementById("detections");
+    const resultImage = document.getElementById("resultImage");
+
+    if (!fileInput.files.length) {
+        status.innerHTML = "⚠️ Please select an image first.";
+        return;
+    }
+
+    status.innerHTML = "⏳ Detecting...";
+    detections.innerHTML = "";
+    resultImage.style.display = "none";
+
+    const formData = new FormData();
+
+    formData.append(
+        "file",
+        fileInput.files[0]
+    );
+
+    try {
+
+        const response = await fetch("/detect", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            status.innerHTML = "❌ Detection failed.";
+            return;
+        }
+
+        status.innerHTML =
+            `✅ Detection completed — ${data.count} object(s) found`;
+
+        if (data.count > 0) {
+
+            data.detections.forEach(item => {
+
+                const div = document.createElement("div");
+
+                div.className = "detection";
+
+                div.innerHTML = `
+                    <strong>${item.class_name}</strong>
+                    — ${(item.confidence * 100).toFixed(2)}% confidence
+                `;
+
+                detections.appendChild(div);
+
+            });
+
+            resultImage.src = data.result_url;
+            resultImage.style.display = "block";
+
+        } else {
+
+            detections.innerHTML =
+                "<p>No safety equipment detected.</p>";
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.innerHTML =
+            "❌ Could not connect to the detection server.";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
